@@ -335,6 +335,10 @@ final class UpdateChecker: ObservableObject {
                   let urlStr = asset["browser_download_url"] as? String,
                   let url = URL(string: urlStr) else { continue }
             let lower = name.lowercased()
+            // Skip non-macOS release archives (e.g. XKey-x.y.z-win-x64.zip)
+            if lower.contains("-win") || lower.contains("_win") || lower.contains("windows") || lower.contains("linux") {
+                continue
+            }
             let size = (asset["size"] as? NSNumber)?.int64Value
 
             var score = 0
@@ -346,6 +350,7 @@ final class UpdateChecker: ObservableObject {
                 continue
             }
             if lower.contains("xkey") { score += 20 }
+            if lower.contains("macos") || lower.contains("darwin") { score += 10 }
             if lower.contains("arm64") || lower.contains("universal") { score += 5 }
             candidates.append(Candidate(name: name, url: url, size: size, score: score))
         }

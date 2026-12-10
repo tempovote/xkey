@@ -1,0 +1,350 @@
+<Window x:Class="XKey.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="XKey — Bộ gõ Tiếng Việt"
+        Width="820" Height="580"
+        MinWidth="740" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource SurfaceBgBrush}"
+        Closing="Window_Closing">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBgBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="16,18,16,14">
+                    <TextBlock Text="XKey" FontSize="22" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                    <TextBlock Text="Bộ gõ Tiếng Việt cho Windows" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Top">
+                    <RadioButton x:Name="NavTyping" Content="⌨  Bộ gõ" IsChecked="True"
+                                 Style="{StaticResource SidebarRadioStyle}" Checked="Nav_Checked" Tag="typing"/>
+                    <RadioButton x:Name="NavMacro" Content="✎  Gõ tắt"
+                                 Style="{StaticResource SidebarRadioStyle}" Checked="Nav_Checked" Tag="macro"/>
+                    <RadioButton x:Name="NavConvert" Content="⇄  Chuyển mã"
+                                 Style="{StaticResource SidebarRadioStyle}" Checked="Nav_Checked" Tag="convert"/>
+                    <RadioButton x:Name="NavClipboard" Content="📋  Clipboard"
+                                 Style="{StaticResource SidebarRadioStyle}" Checked="Nav_Checked" Tag="clipboard"/>
+                    <RadioButton x:Name="NavSystem" Content="⚙  Hệ thống"
+                                 Style="{StaticResource SidebarRadioStyle}" Checked="Nav_Checked" Tag="system"/>
+                    <RadioButton x:Name="NavAbout" Content="ℹ  Giới thiệu"
+                                 Style="{StaticResource SidebarRadioStyle}" Checked="Nav_Checked" Tag="about"/>
+                </StackPanel>
+
+                <Border DockPanel.Dock="Bottom" VerticalAlignment="Bottom" Margin="12,0,12,12"
+                        Background="White" BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="10,8">
+                    <StackPanel>
+                        <TextBlock x:Name="SidebarStatusText" Text="Đang bật: Tiếng Việt"
+                                   FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock x:Name="SidebarHookText" Text="Hook bàn phím: Hoạt động"
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <!-- Content area -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="24,18">
+            <Grid>
+                <!-- 1. Bộ gõ -->
+                <StackPanel x:Name="PageTyping">
+                    <TextBlock Text="CHẾ ĐỘ GÕ" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkVietnamese" Content="Bật Tiếng Việt" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <Grid Margin="0,8,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Kiểu gõ" VerticalAlignment="Center" FontSize="13"/>
+                                <ComboBox x:Name="CmbInputType" Grid.Column="1" Height="30" SelectionChanged="SettingSelectionChanged"/>
+                            </Grid>
+                            <Grid Margin="0,6,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Bảng mã" VerticalAlignment="Center" FontSize="13"/>
+                                <ComboBox x:Name="CmbCodeTable" Grid.Column="1" Height="30" SelectionChanged="SettingSelectionChanged"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="PHÍM CHUYỂN CHẾ ĐỘ" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <DockPanel Margin="0,2,0,6">
+                                <TextBlock Text="Tổ hợp phím chuyển Việt / Anh" VerticalAlignment="Center" FontSize="13"/>
+                                <Button x:Name="BtnSwitchHotkey" Content="Alt + Z" DockPanel.Dock="Right"
+                                        Style="{StaticResource SecondaryButtonStyle}" MinWidth="130" Click="RecordSwitchHotkey_Click"/>
+                            </DockPanel>
+                            <CheckBox x:Name="ChkBeep" Content="Phát âm thanh beep khi chuyển chế độ"
+                                      Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="CHÍNH TẢ &amp; GÕ NHANH" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkSpelling" Content="Kiểm tra chính tả" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkRestoreWrong" Content="Khôi phục phím nếu từ sai chính tả" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkTempOffSpelling" Content="Tạm tắt kiểm tra chính tả bằng phím Ctrl" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkAllowZFWJ" Content="Cho phép phụ âm Z, F, W, J đầu từ" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkModernOrtho" Content="Đặt dấu thanh kiểu mới (oà, uý)" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkFreeMark" Content="Bỏ dấu tự do" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <Separator Margin="0,8"/>
+                            <CheckBox x:Name="ChkQuickTelex" Content="Gõ nhanh Telex (cc→ch, gg→gi, …)" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkQuickStart" Content="Phụ âm đầu nhanh (f→ph, j→gi, w→qu)" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkQuickEnd" Content="Phụ âm cuối nhanh (g→ng, h→nh, k→ch)" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkUpperFirst" Content="Tự viết hoa chữ đầu câu" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="TƯƠNG THÍCH" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkFixBrowser" Content="Sửa lỗi gợi ý của trình duyệt và Excel" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkTempOffAlt" Content="Tạm tắt XKey cho từ hiện tại bằng phím Alt" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkOtherLanguage" Content="Tắt Tiếng Việt khi dùng bàn phím ngôn ngữ khác" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 2. Gõ tắt -->
+                <StackPanel x:Name="PageMacro" Visibility="Collapsed">
+                    <TextBlock Text="TUỲ CHỌN GÕ TẮT" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkUseMacro" Content="Bật gõ tắt (Macro)" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkMacroEnglish" Content="Cho phép gõ tắt ngay cả khi đang ở chế độ Tiếng Anh" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkAutoCapsMacro" Content="Tự động viết hoa chữ cái đầu cho nội dung gõ tắt" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="DANH SÁCH TỪ GÕ TẮT" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtMacroKey" Height="30" Padding="8,4" Margin="0,0,8,0"
+                                         ToolTip="Từ viết tắt (ví dụ: btw)"/>
+                                <TextBox x:Name="TxtMacroContent" Grid.Column="1" Height="30" Padding="8,4" Margin="0,0,8,0"
+                                         ToolTip="Nội dung thay thế"/>
+                                <Button Grid.Column="2" Content="Thêm / Cập nhật" Style="{StaticResource PrimaryButtonStyle}"
+                                        Click="AddMacro_Click"/>
+                            </Grid>
+
+                            <ListView x:Name="MacroListView" Height="230" Margin="0,0,0,10">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Từ tắt" Width="130" DisplayMemberBinding="{Binding Text}"/>
+                                        <GridViewColumn Header="Nội dung thay thế" Width="380" DisplayMemberBinding="{Binding Content}"/>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Xoá mục chọn" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" Click="DeleteMacro_Click"/>
+                                <Button Content="Nhập từ tệp…" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" Click="ImportMacro_Click"/>
+                                <Button Content="Xuất ra tệp…" Style="{StaticResource SecondaryButtonStyle}" Click="ExportMacro_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 3. Chuyển mã -->
+                <StackPanel x:Name="PageConvert" Visibility="Collapsed">
+                    <TextBlock Text="CÔNG CỤ CHUYỂN MÃ CLIPBOARD" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Bảng mã nguồn" VerticalAlignment="Center" FontSize="13"/>
+                                <ComboBox x:Name="CmbConvertFrom" Grid.Column="1" Height="30" SelectionChanged="SettingSelectionChanged"/>
+                            </Grid>
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Bảng mã đích" VerticalAlignment="Center" FontSize="13"/>
+                                <ComboBox x:Name="CmbConvertTo" Grid.Column="1" Height="30" SelectionChanged="SettingSelectionChanged"/>
+                            </Grid>
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Kiểu chữ hoa / thường" VerticalAlignment="Center" FontSize="13"/>
+                                <ComboBox x:Name="CmbConvertCase" Grid.Column="1" Height="30" SelectionChanged="SettingSelectionChanged">
+                                    <ComboBoxItem Content="Giữ nguyên"/>
+                                    <ComboBoxItem Content="IN HOA TOÀN BỘ"/>
+                                    <ComboBoxItem Content="in thường toàn bộ"/>
+                                    <ComboBoxItem Content="Viết hoa chữ đầu câu"/>
+                                    <ComboBoxItem Content="Viết Hoa Chữ Đầu Mỗi Từ"/>
+                                </ComboBox>
+                            </Grid>
+                            <CheckBox x:Name="ChkConvertRemoveMark" Content="Loại bỏ dấu tiếng Việt" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkConvertAlert" Content="Thông báo khi chuyển mã xong" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <DockPanel Margin="0,8,0,6">
+                                <TextBlock Text="Phím tắt chuyển mã nhanh" VerticalAlignment="Center" FontSize="13"/>
+                                <Button x:Name="BtnConvertHotkey" Content="Chưa đặt" DockPanel.Dock="Right"
+                                        Style="{StaticResource SecondaryButtonStyle}" MinWidth="130" Click="RecordConvertHotkey_Click"/>
+                            </DockPanel>
+                            <Button Content="Chuyển mã Clipboard ngay" Style="{StaticResource PrimaryButtonStyle}"
+                                    HorizontalAlignment="Left" Margin="0,8,0,0" Click="RunQuickConvert_Click"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 4. Clipboard -->
+                <StackPanel x:Name="PageClipboard" Visibility="Collapsed">
+                    <TextBlock Text="LỊCH SỬ CLIPBOARD" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkClipEnabled" Content="Bật lưu lịch sử Clipboard (văn bản, rich text, ảnh, tệp tin)"
+                                      Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <DockPanel Margin="0,8,0,6">
+                                <TextBlock Text="Phím tắt mở bảng Clipboard" VerticalAlignment="Center" FontSize="13"/>
+                                <Button x:Name="BtnClipHotkey" Content="Ctrl + Shift + V" DockPanel.Dock="Right"
+                                        Style="{StaticResource SecondaryButtonStyle}" MinWidth="130" Click="RecordClipHotkey_Click"/>
+                            </DockPanel>
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="220"/>
+                                    <ColumnDefinition Width="90"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Số mục lưu tối đa (10–100)" VerticalAlignment="Center" FontSize="13"/>
+                                <TextBox x:Name="TxtClipMax" Grid.Column="1" Height="28" Padding="6,3"
+                                         LostFocus="ClipMax_LostFocus"/>
+                            </Grid>
+                            <CheckBox x:Name="ChkClipPinTop" Content="Ghim cửa sổ Clipboard luôn nổi trên cùng"
+                                      Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkClipAutoHide" Content="Tự động ẩn khi bấm ra ứng dụng khác"
+                                      Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Content="Mở bảng Clipboard" Style="{StaticResource PrimaryButtonStyle}"
+                                        Margin="0,0,8,0" Click="OpenClipPicker_Click"/>
+                                <Button Content="Xoá lịch sử chưa ghim" Style="{StaticResource SecondaryButtonStyle}"
+                                        Click="ClearClipHistory_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 5. Hệ thống -->
+                <StackPanel x:Name="PageSystem" Visibility="Collapsed">
+                    <TextBlock Text="KHỞI ĐỘNG &amp; GIAO DIỆN" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkRunOnStartup" Content="Khởi động cùng Windows" Style="{StaticResource SettingCheckStyle}" Click="RunOnStartup_Click"/>
+                            <CheckBox x:Name="ChkShowOnStartup" Content="Hiện bảng điều khiển khi khởi động" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkGrayIcon" Content="Biểu tượng đơn sắc trên khay hệ thống" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="CHUYỂN CHẾ ĐỘ THÔNG MINH &amp; NÂNG CAO" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkSmartSwitch" Content="Tự nhớ chế độ gõ theo từng ứng dụng (Smart Switch)" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkRememberCode" Content="Tự nhớ bảng mã theo từng ứng dụng" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkStepByStep" Content="Gửi phím từng bước (chậm hơn nhưng tăng tương thích với app cũ/game)" Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="CẬP NHẬT TỰ ĐỘNG" Style="{StaticResource SectionTitleStyle}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkAutoCheck" Content="Tự động kiểm tra cập nhật định kỳ (GitHub Releases)"
+                                      Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+                            <CheckBox x:Name="ChkAutoInstall" Content="Tự động tải và cài đặt khi có bản mới"
+                                      Style="{StaticResource SettingCheckStyle}" Click="SettingChanged"/>
+
+                            <DockPanel Margin="0,10,0,4">
+                                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtUpdateStatus" Text="Phiên bản hiện tại 1.5.2" FontSize="13"/>
+                                    <TextBlock x:Name="TxtUpdateLastCheck" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                                <Button x:Name="BtnCheckUpdate" Content="Kiểm tra ngay" DockPanel.Dock="Right"
+                                        Style="{StaticResource SecondaryButtonStyle}" Click="CheckUpdate_Click"/>
+                            </DockPanel>
+
+                            <StackPanel x:Name="PanelUpdateAvailable" Visibility="Collapsed" Margin="0,8,0,0">
+                                <DockPanel>
+                                    <TextBlock x:Name="TxtUpdateNewVer" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                        <Button Content="Xem trên GitHub" Style="{StaticResource SecondaryButtonStyle}"
+                                                Margin="0,0,8,0" Click="OpenReleasePage_Click"/>
+                                        <Button x:Name="BtnInstallUpdate" Content="Cập nhật ngay"
+                                                Style="{StaticResource PrimaryButtonStyle}" Click="InstallUpdate_Click"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock x:Name="TxtUpdateNotes" Margin="0,6,0,0" FontSize="12"
+                                           Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" MaxHeight="90"/>
+                            </StackPanel>
+
+                            <StackPanel x:Name="PanelUpdateProgress" Visibility="Collapsed" Margin="0,8,0,0">
+                                <ProgressBar x:Name="UpdateProgressBar" Height="8" Minimum="0" Maximum="100"/>
+                                <DockPanel Margin="0,4,0,0">
+                                    <TextBlock x:Name="TxtUpdateProgressLabel" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <Button x:Name="BtnCancelUpdate" Content="Huỷ" DockPanel.Dock="Right"
+                                            Style="{StaticResource SecondaryButtonStyle}" Padding="8,2" Click="CancelUpdate_Click"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <DockPanel>
+                            <TextBlock Text="Khôi phục toàn bộ cấu hình về mặc định." VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <Button Content="Cài đặt mặc định" DockPanel.Dock="Right"
+                                    Style="{StaticResource SecondaryButtonStyle}" Click="ResetDefaults_Click"/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 6. Giới thiệu -->
+                <StackPanel x:Name="PageAbout" Visibility="Collapsed" HorizontalAlignment="Center" MaxWidth="520" Margin="0,20,0,0">
+                    <Border Width="76" Height="76" CornerRadius="16" Background="{StaticResource AccentBrush}" HorizontalAlignment="Center">
+                        <TextBlock Text="V" FontSize="42" FontWeight="Bold" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="XKey" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12,0,2"/>
+                    <TextBlock Text="Bộ gõ Tiếng Việt hiện đại cho Windows" FontSize="13.5"
+                               Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TxtAboutVersion" Text="Phiên bản 1.5.2 (Native C++ Engine + WPF)"
+                               FontSize="12.5" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" Margin="0,8,0,18"/>
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="• Dùng chung lõi engine C++ với XKey macOS (kế thừa OpenKey, GPL v3)." Margin="0,3" TextWrapping="Wrap"/>
+                            <TextBlock Text="• Hỗ trợ Telex, VNI, Simple Telex, 5 bảng mã, phụ âm dz, Gõ tắt, Chuyển mã, Smart Switch." Margin="0,3" TextWrapping="Wrap"/>
+                            <TextBlock Text="• Tích hợp lịch sử Clipboard (text, rich text, ảnh, tệp tin) và Tự động cập nhật từ GitHub Releases." Margin="0,3" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Rebuild by Long Hồ • GPL v3" FontSize="12"
+                               Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>

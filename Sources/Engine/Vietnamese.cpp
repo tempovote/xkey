@@ -809,7 +809,7 @@ const CodeTable _codeTable[] = {
 // sắc, huyền, hỏi, ngã, nặng - for Unicode Compound
 Uint16 _unicodeCompoundMark[] = {0x0301, 0x0300, 0x0309, 0x0303, 0x0323};
 
-static Uint16 _keyCodeToCharTable[128][2] = {0};
+static Uint16 _keyCodeToCharTable[256][2] = {0};
 static bool _keyCodeToCharTableInitialized = false;
 
 void initKeyCodeToCharTable() {
@@ -818,7 +818,7 @@ void initKeyCodeToCharTable() {
         Uint32 val = it->second;
         unsigned int key = val & CHAR_MASK;
         unsigned int caps = (val & CAPS_MASK) ? 1 : 0;
-        if (key < 128) {
+        if (key < 256) {
             _keyCodeToCharTable[key][caps] = it->first;
         }
     }
@@ -831,7 +831,7 @@ Uint16 keyCodeToCharacter(const Uint32& keyCode) {
     }
     unsigned int key = keyCode & CHAR_MASK;
     unsigned int caps = (keyCode & CAPS_MASK) ? 1 : 0;
-    if (key < 128) {
+    if (key < 256) {
         Uint16 ch = _keyCodeToCharTable[key][caps];
         if (ch != 0) return ch;
     }

@@ -19,3 +19,9 @@ xcuserdata/
 # Swift Package Manager
 .build/
 .swiftpm/
+
+# Windows CMake / .NET build outputs
+Windows/XKeyEngine/build/
+Windows/**/bin/
+Windows/**/obj/
+*.user
