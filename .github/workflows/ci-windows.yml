@@ -32,13 +32,16 @@ jobs:
           cmake -S Windows/XKeyEngine -B Windows/XKeyEngine/build -A x64
           cmake --build Windows/XKeyEngine/build --config Release
 
-      - name: Publish XKeyApp (WPF .NET 8 win-x64)
+      - name: Publish XKeyApp (WPF .NET 8 win-x64 framework-dependent single-file)
         shell: pwsh
         run: |
           dotnet publish Windows/XKeyApp/XKeyApp.csproj `
             -c Release `
             -r win-x64 `
-            --self-contained true `
+            --self-contained false `
+            -p:PublishSingleFile=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
             -o dist/win-x64
           Copy-Item Windows/XKeyEngine/build/Release/XKeyEngine.dll dist/win-x64/XKeyEngine.dll -Force
           Compress-Archive -Path dist/win-x64/* -DestinationPath dist/XKey-win-x64-ci.zip -Force

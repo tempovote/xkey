@@ -86,16 +86,18 @@ jobs:
           cmake -S Windows/XKeyEngine -B Windows/XKeyEngine/build -A x64
           cmake --build Windows/XKeyEngine/build --config Release
 
-      - name: Publish WPF XKeyApp (self-contained win-x64)
+      - name: Publish WPF XKeyApp (framework-dependent single-file win-x64)
         shell: pwsh
         run: |
           $ver = "${{ needs.resolve-version.outputs.version }}"
           dotnet publish Windows/XKeyApp/XKeyApp.csproj `
             -c Release `
             -r win-x64 `
-            --self-contained true `
+            --self-contained false `
             -p:Version=$ver `
-            -p:PublishSingleFile=false `
+            -p:PublishSingleFile=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
             -o dist/win-x64
 
           Copy-Item Windows/XKeyEngine/build/Release/XKeyEngine.dll dist/win-x64/XKeyEngine.dll -Force
