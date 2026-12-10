@@ -10,7 +10,7 @@
     <AssemblyName>XKey</AssemblyName>
     <RootNamespace>XKey</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.5.2</Version>
+    <Version>1.6.0</Version>
     <Authors>Long Hồ</Authors>
     <Product>XKey — Bộ gõ Tiếng Việt</Product>
     <Description>Bộ gõ Tiếng Việt hiện đại cho Windows (nền tảng OpenKey C++ Engine)</Description>

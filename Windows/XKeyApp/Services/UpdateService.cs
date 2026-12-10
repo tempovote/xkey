@@ -60,7 +60,7 @@ public sealed class UpdateService : IDisposable
         get
         {
             var ver = Assembly.GetExecutingAssembly().GetName().Version;
-            return ver != null ? $"{ver.Major}.{ver.Minor}.{ver.Build}" : "1.5.2";
+            return ver != null ? $"{ver.Major}.{ver.Minor}.{ver.Build}" : "1.6.0";
         }
     }
 
