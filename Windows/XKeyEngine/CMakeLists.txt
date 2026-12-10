@@ -39,4 +39,5 @@ target_link_libraries(XKeyEngine PRIVATE user32)
 set_target_properties(XKeyEngine PROPERTIES
     OUTPUT_NAME "XKeyEngine"
     PREFIX ""
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
 )

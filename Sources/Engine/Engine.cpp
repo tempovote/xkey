@@ -163,8 +163,8 @@ wstring utf8ToWideString(const string& str) {
     wstring result;
     result.reserve(str.size());
     for (size_t i = 0; i < str.size();) {
-        unsigned char c = str[i];
-        wchar_t uni = 0;
+        unsigned char c = static_cast<unsigned char>(str[i]);
+        Uint32 uni = 0;
         size_t bytes = 0;
         if (c < 0x80) {
             uni = c;
@@ -184,9 +184,19 @@ wstring utf8ToWideString(const string& str) {
         }
         if (i + bytes > str.size()) break;
         for (size_t j = 1; j < bytes; j++) {
-            uni = (uni << 6) | (str[i + j] & 0x3F);
+            uni = (uni << 6) | (static_cast<unsigned char>(str[i + j]) & 0x3F);
         }
-        result.push_back(uni);
+        if constexpr (sizeof(wchar_t) == 2) {
+            if (uni <= 0xFFFF) {
+                result.push_back(static_cast<wchar_t>(uni));
+            } else if (uni <= 0x10FFFF) {
+                uni -= 0x10000;
+                result.push_back(static_cast<wchar_t>(0xD800 | (uni >> 10)));
+                result.push_back(static_cast<wchar_t>(0xDC00 | (uni & 0x3FF)));
+            }
+        } else {
+            result.push_back(static_cast<wchar_t>(uni));
+        }
         i += bytes;
     }
     return result;
@@ -195,7 +205,18 @@ wstring utf8ToWideString(const string& str) {
 string wideStringToUtf8(const wstring& str) {
     string result;
     result.reserve(str.size() * 3);
-    for (wchar_t uni : str) {
+    for (size_t i = 0; i < str.size(); ++i) {
+        Uint32 uni = static_cast<Uint32>(str[i]);
+        if constexpr (sizeof(wchar_t) == 2) {
+            uni &= 0xFFFFu;
+            if (uni >= 0xD800 && uni <= 0xDBFF && i + 1 < str.size()) {
+                Uint32 low = static_cast<Uint32>(str[i + 1]) & 0xFFFFu;
+                if (low >= 0xDC00 && low <= 0xDFFF) {
+                    uni = 0x10000u + (((uni - 0xD800u) << 10) | (low - 0xDC00u));
+                    ++i;
+                }
+            }
+        }
         if (uni < 0x80) {
             result.push_back(static_cast<char>(uni));
         } else if (uni < 0x800) {
