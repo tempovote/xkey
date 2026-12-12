@@ -195,6 +195,48 @@ public sealed class AppSettings
         }
     }
 
+    /// <summary>
+    /// If Run-on-Startup is enabled, keep the registry target synchronized with the
+    /// currently running XKey.exe path so moving/re-extracting the app never leaves
+    /// Windows launching a stale or broken copy on reboot.
+    /// </summary>
+    public static void SyncRunOnStartupPathIfEnabled()
+    {
+        try
+        {
+            string? exePath = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(exePath)) return;
+
+            using var readKey = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", false);
+            if (readKey?.GetValue("XKey") is not string currentVal || string.IsNullOrWhiteSpace(currentVal))
+            {
+                return;
+            }
+
+            string existingPath = currentVal.Trim().Trim('"');
+            if (string.Equals(existingPath, exePath, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            // Avoid replacing a valid permanent install path if launched transiently from %TEMP% (e.g. Explorer zip preview).
+            string tempDir = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                + Path.DirectorySeparatorChar;
+            string fullExePath = Path.GetFullPath(exePath);
+            if (fullExePath.StartsWith(tempDir, StringComparison.OrdinalIgnoreCase) && File.Exists(existingPath))
+            {
+                return;
+            }
+
+            using var writeKey = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
+            writeKey?.SetValue("XKey", $"\"{exePath}\"");
+        }
+        catch
+        {
+            // Ignore registry errors.
+        }
+    }
+
     public static string FormatHotkey(int status)
     {
         uint val = unchecked((uint)status);

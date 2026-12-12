@@ -50,6 +50,8 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        AppSettings.SyncRunOnStartupPathIfEnabled();
+
         _clipboard = new ClipboardService(_settings);
         _updater = new UpdateService(_settings);
         _tray = new TrayIconService();
